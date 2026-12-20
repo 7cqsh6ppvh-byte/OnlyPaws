@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: OnlyPaws API
+  version: "0.1"
+  description: Backend der OnlyPaws-Plattform (Pet-Sharing & Tierbetreuung).
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /hello:
+    get:
+      summary: Hello World (prüft API und Datenbankzugriff)
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            example: Bello
+      responses:
+        "200":
+          description: Begrüßung inkl. SQLite-Version
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Hello, Bello!
+                  sqlite_version:
+                    type: string
+                    example: 3.45.1
+  /users:
+    get:
+      summary: Alle Nutzer auflisten
+      responses:
+        "200":
+          description: Liste der Nutzer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+  /users/me:
+    get:
+      summary: Eingeloggten Nutzer anzeigen
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: Der Nutzer zum mitgeschickten API-Key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: API-Key fehlt oder ist ungültig
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /users/{user_id}:
+    get:
+      summary: Einzelnen Nutzer anzeigen
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Der Nutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Nutzer nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Andrea
+    Error:
+      type: object
+      properties:
+        message:
+          type: string

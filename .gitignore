@@ -1,0 +1,89 @@
+# =========================================================
+# OnlyPaws – Python backend + JavaScript frontend
+# =========================================================
+
+# ---------- OS / Editor ----------
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# ---------- Environment / Secrets ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Test / coverage / tooling caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.pyright/
+
+# Flask
+instance/
+.webassets-cache
+
+# Local SQLite databases (created by `python3 run.py`)
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# ---------- JavaScript / Node ----------
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+.pnp.*
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Build output (Vite, CRA, Next.js, Parcel, ...)
+.next/
+out/
+.parcel-cache/
+.vite/
+.eslintcache
+*.tsbuildinfo
+coverage/
