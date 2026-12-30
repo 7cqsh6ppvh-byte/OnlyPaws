@@ -26,3 +26,10 @@ def test_openapi_spec_is_served(client):
     response = client.get("/openapi.yaml")
     assert response.status_code == 200
     assert b"/hello:" in response.data
+
+
+def test_swagger_ui_is_served(client):
+    response = client.get("/docs")
+    assert response.status_code == 200
+    assert b"swagger-ui" in response.data
+    assert b"/openapi.yaml" in response.data

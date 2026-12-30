@@ -22,8 +22,8 @@ Legt beim Start die Tabellen in `onlypaws.db` an und startet den Server auf
 http://127.0.0.1:8000
 
 - Hello World: http://127.0.0.1:8000/hello?name=Bello
-- API-Spezifikation: http://127.0.0.1:8000/openapi.yaml – zum Ansehen in
-  https://editor.swagger.io einfügen.
+- Swagger UI: http://127.0.0.1:8000/docs (lädt Swagger UI vom CDN, braucht Internet)
+- API-Spezifikation: http://127.0.0.1:8000/openapi.yaml
 
 ## Tests
 
@@ -37,7 +37,7 @@ python -m pytest -v tests
 |---|---|
 | `app.py` | Flask-App, Konfiguration, ein Fehler-Handler: jeder HTTP-Fehler kommt als JSON (`{"message": ...}`) zurück |
 | `db.py` | SQLite-Verbindung pro Request, `CREATE TABLE`-Liste, `init()`, Helfer `query()` (lesen) und `execute()` (schreiben) |
-| `routes/hello.py` | `GET /hello`, `GET /openapi.yaml` |
+| `routes/hello.py` | `GET /hello`, `GET /openapi.yaml`, `GET /docs` (Swagger UI) |
 | `routes/users.py` | `GET /users`, `GET /users/<id>`, `GET /users/me`; `get_current_user()` prüft den Header `X-API-Key` (401 bei fehlendem/falschem Key) |
 | `run.py` | Importiert alle Routen-Module, initialisiert die DB, startet den Server |
 | `openapi.yaml` | API-Beschreibung (von Hand gepflegt) |
