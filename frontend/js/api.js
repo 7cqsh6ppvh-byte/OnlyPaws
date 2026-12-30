@@ -1,56 +1,40 @@
-// Einzige Datei, die weiß, woher die Daten kommen.
-// Jetzt: Testdaten + Speicher des Browsers. Später: fetch() ans Backend.
+// Einzige Datei, die weiß, woher die Daten kommen: die REST-API des Backends.
+// Endpunkte siehe backend/openapi.yaml bzw. http://127.0.0.1:8000/docs
 
-const TESTDATEN = [
-  {
-    id: 1, role: "sitter", name: "Max Mustermann", email: "max@example.com", city: "Wien",
-    about: "Ich arbeite von zu Hause und habe viel Zeit für Spaziergänge.",
-    experience: ["dog", "cat"], other_pets: false, photo_url: null
-  },
-  {
-    id: 2, role: "sitter", name: "Erika Beispiel", email: "erika@example.com", city: "Graz",
-    about: "Mit Garten, am liebsten für Wochenenden.",
-    experience: ["cat", "other"], other_pets: true, photo_url: null
-  },
-  {
-    id: 3, role: "owner", name: "Sam Muster", email: "sam@example.com", city: "Wien",
-    about: "Suche Betreuung für zwei Nachmittage pro Woche.",
-    pet: { species: "dog", age: 4, special_needs: "Verträgt kein Getreide", description: "Bello ist verspielt und kinderlieb." },
-    photo_url: null
-  }
-];
+// Wird die Seite vom Backend selbst ausgeliefert (Port 8000), reichen relative Pfade.
+// Sonst (z. B. VS Code Live Server) direkt ans lokale Backend; CORS ist dort erlaubt.
+const API_BASE = location.port === "8000" ? "" : "http://127.0.0.1:8000";
 
-const SPEICHER = "onlypaws-anzeigen";
-
-function gespeicherteAnzeigen() {
+async function anfrage(pfad, optionen = {}) {
+  let antwort;
   try {
-    return JSON.parse(localStorage.getItem(SPEICHER)) || [];
+    antwort = await fetch(API_BASE + pfad, optionen);
   } catch {
-    return [];
+    throw new Error("Backend nicht erreichbar. Läuft `python3 run.py`?");
   }
+
+  const daten = await antwort.json().catch(() => null);
+  if (!antwort.ok) {
+    throw new Error(daten?.message || "Fehler " + antwort.status);
+  }
+  return daten;
 }
 
-// Später: GET /listings?role=...&city=...
+// GET /listings?role=...&city=...&species=...&other_pets=...
 async function getListings(filter = {}) {
-  const alle = [...gespeicherteAnzeigen(), ...TESTDATEN];
-
-  return alle.filter((a) => {
-    const tierarten = a.role === "owner" ? [a.pet.species] : a.experience;
-    if (filter.role && a.role !== filter.role) return false;
-    if (filter.city && !a.city.toLowerCase().includes(filter.city.toLowerCase())) return false;
-    if (filter.species && !tierarten.includes(filter.species)) return false;
-    if (filter.other_pets && String(a.other_pets) !== filter.other_pets) return false;
-    return true;
-  });
+  const parameter = new URLSearchParams();
+  for (const [name, wert] of Object.entries(filter)) {
+    if (wert) parameter.set(name, wert);
+  }
+  const query = parameter.toString();
+  return anfrage("/listings" + (query ? "?" + query : ""));
 }
 
-// Später: POST /listings
+// POST /listings
 async function createListing(anzeige) {
-  const neu = { ...anzeige, id: Date.now() };
-  try {
-    localStorage.setItem(SPEICHER, JSON.stringify([neu, ...gespeicherteAnzeigen()]));
-  } catch {
-    throw new Error("Die Anzeige konnte nicht gespeichert werden. Versuche es ohne Foto.");
-  }
-  return neu;
+  return anfrage("/listings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(anzeige)
+  });
 }

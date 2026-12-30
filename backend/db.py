@@ -11,6 +11,20 @@ tables_inits = [
         name TEXT NOT NULL,
         apikey TEXT NOT NULL UNIQUE
     )""",
+    # dummy table for the frontend bulletin board (routes/listings.py)
+    """CREATE TABLE IF NOT EXISTS listings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        role TEXT NOT NULL CHECK (role IN ('owner', 'sitter')),
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        city TEXT NOT NULL,
+        about TEXT NOT NULL DEFAULT '',
+        photo_url TEXT,
+        pet TEXT,
+        experience TEXT,
+        other_pets INTEGER,
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+    )""",
 ]
 
 

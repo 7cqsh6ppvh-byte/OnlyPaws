@@ -82,6 +82,62 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /listings:
+    get:
+      summary: Anzeigen der Pinnwand auflisten (neueste zuerst)
+      description: Alle Filter sind optional; leere Werte werden ignoriert.
+      parameters:
+        - name: role
+          in: query
+          schema: { type: string, enum: [owner, sitter] }
+        - name: city
+          in: query
+          description: Teil des Ortsnamens, Groß-/Kleinschreibung egal
+          schema: { type: string, example: Wien }
+        - name: species
+          in: query
+          description: Tierart des Besitzers bzw. Erfahrung der Betreuungsperson
+          schema: { type: string, enum: [dog, cat, other] }
+        - name: other_pets
+          in: query
+          description: Nur Betreuungspersonen mit (true) bzw. ohne (false) eigene Tiere
+          schema: { type: string, enum: ["true", "false"] }
+      responses:
+        "200":
+          description: Liste der Anzeigen
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+    post:
+      summary: Anzeige erstellen (Dummy, noch ohne Login)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListingInput"
+      responses:
+        "201":
+          description: Die gespeicherte Anzeige
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "400":
+          description: Ungültige Eingabe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Anfrage zu groß (Foto über ca. 1,5 MB)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -98,6 +154,61 @@ components:
         name:
           type: string
           example: Andrea
+    ListingInput:
+      type: object
+      required: [role, name, email, city]
+      properties:
+        role:
+          type: string
+          enum: [owner, sitter]
+        name:
+          type: string
+          example: Sam Muster
+        email:
+          type: string
+          example: sam@example.com
+        city:
+          type: string
+          example: Wien
+        about:
+          type: string
+        photo_url:
+          type: string
+          nullable: true
+          description: Bild als data-URL (max. 1 MB)
+        pet:
+          description: Nur bei role=owner (Pflicht)
+          type: object
+          required: [species]
+          properties:
+            species:
+              type: string
+              enum: [dog, cat, other]
+            age:
+              type: integer
+              nullable: true
+              example: 4
+            special_needs:
+              type: string
+            description:
+              type: string
+        experience:
+          description: Nur bei role=sitter
+          type: array
+          items:
+            type: string
+            enum: [dog, cat, other]
+        other_pets:
+          description: Nur bei role=sitter
+          type: boolean
+    Listing:
+      allOf:
+        - type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+        - $ref: "#/components/schemas/ListingInput"
     Error:
       type: object
       properties:

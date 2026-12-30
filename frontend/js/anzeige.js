@@ -9,6 +9,14 @@ const meldung = document.querySelector("#meldung");
 
 let foto = null;
 
+function zeigePlatzhalter() {
+  const bild = document.createElement("img");
+  bild.className = "platzhalter";
+  bild.src = "img/logo.svg";
+  bild.alt = "";
+  vorschau.replaceChildren(bild);
+}
+
 function zeigeFelder() {
   const istOwner = form.elements.role.value === "owner";
   // disabled sorgt dafür, dass ausgeblendete Felder nicht mitgeschickt werden
@@ -24,7 +32,7 @@ fotoFeld.addEventListener("change", () => {
   const datei = fotoFeld.files[0];
   foto = null;
   meldung.textContent = "";
-  vorschau.textContent = '<img class="platzhalter" src="img/logo.svg" alt="">';;
+  zeigePlatzhalter();
   if (!datei) return;
 
   if (!datei.type.startsWith("image/") || datei.size > 1024 * 1024) {

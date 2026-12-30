@@ -1,17 +1,32 @@
 # OnlyPaws – Frontend
 
-Hier entsteht das Web-Frontend (JavaScript). Noch ist kein Code vorhanden.
+Reines HTML/CSS/JavaScript, kein Build-Schritt und keine Abhängigkeiten.
 
-## Plan
-
-- Das Frontend spricht nur über die REST-API mit dem Backend:
-  http://127.0.0.1:8000 (Endpunkte siehe `backend/openapi.yaml`).
-- Geschützte Endpunkte (z. B. `GET /users/me`) brauchen den Header `X-API-Key`.
-- Bevor der Browser das Backend aufrufen darf, muss im Backend CORS
-  aktiviert werden (Hinweis in `backend/app.py`).
+| Datei | Inhalt |
+|---|---|
+| `index.html` + `js/bulletinBoard.js` | Pfoten Brett: Anzeigen filtern und als Karten anzeigen |
+| `anzeige.html` + `js/anzeige.js` | Formular „Anzeige erstellen“ |
+| `js/api.js` | Einzige Stelle, die mit dem Backend spricht (`GET`/`POST /listings`) |
 
 ## Starten
 
-Folgt, sobald das Projekt angelegt ist (z. B. mit `npm create vite@latest`).
-Abhängigkeiten (`node_modules/`) und Build-Ordner werden über die
-`.gitignore` im Repo-Root bereits ignoriert.
+Das Backend liefert das Frontend mit aus:
+
+```bash
+cd backend
+source .venv/bin/activate
+python3 run.py
+```
+
+Dann http://127.0.0.1:8000/ öffnen. Beim ersten Start legt das Backend
+drei Beispiel-Anzeigen an.
+
+Alternativ geht auch ein eigener Server (z. B. VS Code Live Server):
+`api.js` ruft dann `http://127.0.0.1:8000` auf, CORS ist im Backend erlaubt.
+Das Backend muss trotzdem laufen.
+
+## API
+
+Endpunkte siehe `backend/openapi.yaml` bzw. http://127.0.0.1:8000/docs.
+`/listings` ist vorerst ein Dummy ohne Login. Sobald das Datenmodell
+(`database/schema.sql`) eingebunden ist, wird es darauf umgestellt.
