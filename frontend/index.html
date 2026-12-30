@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OnlyPaws – Wand</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <header class="kopf">
+    <a class="logo" href="index.html">OnlyPaws <img src="img/logo.svg" alt=""></a>
+    <a href="anzeige.html">Anzeige erstellen</a>
+  </header>
+
+  <main class="wand">
+    <form id="filter" class="filter">
+      <h2>Filter</h2>
+
+      <fieldset>
+        <legend>Ich suche...</legend>
+        <label><input type="radio" name="role" value="" checked> Alle</label>
+        <label><input type="radio" name="role" value="owner"> Besitzer:in</label>
+        <label><input type="radio" name="role" value="sitter"> Betreuungspartner:in</label>
+      </fieldset>
+
+      <label for="city">Ort</label>
+      <input type="text" id="city" name="city" placeholder="z. B. Wien">
+
+      <label for="species">Tierart</label>
+      <select id="species" name="species">
+        <option value="">Alle</option>
+        <option value="dog">Hund</option>
+        <option value="cat">Katze</option>
+        <option value="other">Andere</option>
+      </select>
+
+      <!-- Nur sichtbar, wenn Betreuungspartner:innen gesucht werden -->
+      <fieldset id="filter-other-pets" hidden>
+        <legend>Andere Tiere im Haushalt</legend>
+        <label><input type="radio" name="other_pets" value="" checked> Egal</label>
+        <label><input type="radio" name="other_pets" value="true"> Ja</label>
+        <label><input type="radio" name="other_pets" value="false"> Nein</label>
+      </fieldset>
+
+      <button class="button" type="submit">Suchen</button>
+    </form>
+
+    <section>
+      <h1>Pfoten Brett</h1>
+      <p id="anzahl" role="status"></p>
+      <div id="liste"></div>
+    </section>
+  </main>
+
+  <!-- Vorlage für eine Karte. wand.js kopiert sie für jede Anzeige. -->
+  <template id="karten-vorlage">
+    <article class="karte">
+      <div class="foto"><img class="platzhalter" src="img/logo.svg" alt=""></div>
+      <div class="karten-text">
+        <h2 class="name"></h2>
+        <p class="rolle"></p>
+        <ul class="details"></ul>
+      </div>
+      <a class="button kontakt">Per E-Mail kontaktieren</a>
+    </article>
+  </template>
+
+  <script src="js/api.js"></script>
+  <script src="js/bulletinBoard.js"></script>
+</body>
+
+</html>

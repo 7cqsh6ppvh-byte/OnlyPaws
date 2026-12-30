@@ -1,0 +1,172 @@
+/* Farben zentral: hier ändern, dann ändert sich alles */
+:root {
+  --akzent: #0077b6;
+  --akzent-dunkel: #005f92;
+  --hintergrund: #f3f6f9;
+  --rand: #d5dde5;
+  --feldrand: #7d8a97;
+  --text: #1f2933;
+  --text-leise: #56636f;
+  --fehler: #b00020;
+}
+
+/* Schrift für den Schriftzug, liegt im Projekt (kein Internet nötig) */
+@font-face {
+  font-family: "Fredoka";
+  src: url("../fonts/fredoka-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: "Open Sans", Arial, sans-serif;
+  color: var(--text);
+  background: var(--hintergrund);
+  line-height: 1.45;
+}
+
+/* Kopfzeile */
+.kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  background: white;
+  /*background: #0DABFF;*/
+  border-bottom: 1px solid var(--rand);
+}
+.kopf a { color: var(--akzent); font-weight: 600; text-decoration: none; }
+.kopf a:hover { text-decoration: underline; }
+.kopf .logo {
+  font-family: "Fredoka", Arial, sans-serif;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.kopf .logo:hover { text-decoration: none; }
+
+/* Seitenaufbau */
+main { margin: 0 auto; padding: 24px; }
+.wand {
+  max-width: 1000px;
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 32px;
+}
+.formular { max-width: 640px; }
+
+/* Weiße Kästen auf hellem Hintergrund */
+.filter, .karte, #anzeige {
+  background: white;
+  border: 1px solid var(--rand);
+  border-radius: 16px;
+}
+.filter { align-self: start; padding: 20px; }
+#anzeige { padding: 8px 24px 24px; }
+h1 { font-size: 1.4rem; margin-top: 0; }
+h2 { font-size: 1.1rem; margin: 0; }
+
+/* Formularfelder */
+fieldset { border: 0; padding: 0; margin: 16px 0; }
+.gruppe { border: 1px solid var(--rand); border-radius: 12px; padding: 8px 16px 16px; }
+label { display: block; margin: 14px 0 4px; }
+fieldset label:has(input[type="radio"]),
+fieldset label:has(input[type="checkbox"]) { margin: 6px 0; }
+input[type="text"], input[type="email"], input[type="number"], select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--feldrand);
+  border-radius: 10px;
+  font: inherit;
+  background: white;
+}
+input[type="radio"], input[type="checkbox"] { accent-color: var(--akzent); }
+input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--akzent);
+  outline-offset: 2px;
+}
+.foto-zeile { display: flex; align-items: center; gap: 16px; }
+.meldung { color: var(--fehler); }
+
+.button {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--akzent);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: var(--akzent-dunkel); }
+.filter .button { margin-top: 16px; width: 100%; }
+
+/* Karten auf der Wand */
+.karte {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.karten-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.karte p { margin: 4px 0; }
+.karte .rolle { color: var(--text-leise); }
+.karte ul { margin: 8px 0 0; padding-left: 20px; }
+.foto {
+  flex: none;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e3f1f9;
+  font-size: 2rem;
+}
+.foto img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Handy */
+@media (max-width: 700px) {
+  .wand { grid-template-columns: 1fr; }
+  .karte { flex-wrap: wrap; }
+  .karte .button { width: 100%; }
+}
+
+.kopf .logo img { height: 1.2em; vertical-align: -0.25em; }
+
+.foto .platzhalter { width: 60%; height: 60%; object-fit: contain; }
+
+/* Header: blaue Leiste */
+.kopf {
+  padding: 14px max(24px, calc((100% - 952px) / 2));
+  background: var(--akzent);
+  border-bottom: 0;
+}
+.kopf a { white-space: nowrap; }
+.kopf .logo { color: white; }
+.kopf .logo img { filter: brightness(0) invert(1); } /* färbt das Logo weiß */
+.kopf a:not(.logo) {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: white;
+  color: var(--akzent);
+}
+.kopf a:not(.logo):hover { background: #e3f1f9; text-decoration: none; }
+.kopf a:focus-visible { outline-color: white; }
+
+@media (max-width: 480px) {
+  .kopf { padding: 12px 16px; }
+  .kopf .logo { font-size: 1.4rem; }
+  .kopf a:not(.logo) { padding: 8px 14px; font-size: 0.9rem; }
+}
+
+/* Foto-Feld darf am Handy schmaler werden */
+.foto-zeile input { flex: 1; min-width: 0; }
