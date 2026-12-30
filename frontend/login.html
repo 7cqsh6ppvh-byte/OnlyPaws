@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OnlyPaws – Anmelden</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-seite="login">
+  <header class="kopf">
+    <a class="logo" href="index.html">OnlyPaws <img src="img/logo.svg" alt=""></a>
+    <nav id="konto-nav"></nav>
+  </header>
+
+  <main class="formular">
+    <h1 id="titel">Anmelden</h1>
+
+    <form id="konto">
+      <fieldset class="rollen-wahl">
+        <legend>Ich melde mich an als...</legend>
+        <label><input type="radio" name="role" value="owner" checked> Besitzer:in</label>
+        <label><input type="radio" name="role" value="sitter"> Betreuer:in</label>
+      </fieldset>
+
+      <label for="email">E-Mail</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+
+      <label for="password">Passwort</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+      <p id="meldung" class="meldung" role="alert"></p>
+      <button class="button" type="submit">Anmelden</button>
+      <p class="hinweis">Noch kein Konto? <a id="wechsel-link" href="registrieren.html">Jetzt registrieren</a></p>
+    </form>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/kopf.js"></script>
+  <script src="js/konto.js"></script>
+</body>
+
+</html>

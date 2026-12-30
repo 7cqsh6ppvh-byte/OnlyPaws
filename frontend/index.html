@@ -11,7 +11,7 @@
 <body>
   <header class="kopf">
     <a class="logo" href="index.html">OnlyPaws <img src="img/logo.svg" alt=""></a>
-    <a href="anzeige.html">Anzeige erstellen</a>
+    <nav id="konto-nav"></nav>
   </header>
 
   <main class="wand">
@@ -22,7 +22,7 @@
         <legend>Ich suche...</legend>
         <label><input type="radio" name="role" value="" checked> Alle</label>
         <label><input type="radio" name="role" value="owner"> Besitzer:in</label>
-        <label><input type="radio" name="role" value="sitter"> Betreuungspartner:in</label>
+        <label><input type="radio" name="role" value="sitter"> Betreuer:in</label>
       </fieldset>
 
       <label for="city">Ort</label>
@@ -36,7 +36,7 @@
         <option value="other">Andere</option>
       </select>
 
-      <!-- Nur sichtbar, wenn Betreuungspartner:innen gesucht werden -->
+      <!-- Nur sichtbar, wenn Betreuer:innen gesucht werden -->
       <fieldset id="filter-other-pets" hidden>
         <legend>Andere Tiere im Haushalt</legend>
         <label><input type="radio" name="other_pets" value="" checked> Egal</label>
@@ -68,6 +68,7 @@
   </template>
 
   <script src="js/api.js"></script>
+  <script src="js/kopf.js"></script>
   <script src="js/bulletinBoard.js"></script>
 </body>
 

@@ -10,34 +10,22 @@
 
 <body>
   <header class="kopf">
-    <a class="logo" href="index.html">OnlyPaws <img src="img/logo.svg" alt=""> </a>
-    <a href="index.html">Zur Wand</a>
+    <a class="logo" href="index.html">OnlyPaws <img src="img/logo.svg" alt=""></a>
+    <nav id="konto-nav"></nav>
   </header>
 
   <main class="formular">
     <h1>Anzeige erstellen</h1>
 
     <form id="anzeige">
-      <fieldset>
-        <legend>Ich bin...</legend>
-        <label><input type="radio" name="role" value="owner" checked> Besitzer:in</label>
-        <label><input type="radio" name="role" value="sitter"> Betreuungspartner:in</label>
-      </fieldset>
-
-      <label for="name">Name</label>
-      <input type="text" id="name" name="name" required>
-
-      <label for="email">E-Mail (wird auf der Wand zum Kontaktieren verwendet)</label>
-      <input type="email" id="email" name="email" required>
-
-      <label for="city">Ort</label>
-      <input type="text" id="city" name="city" required>
+      <!-- Name, E-Mail, Ort und Rolle kommen vom Konto (anzeige.js füllt den Text) -->
+      <p id="konto-info" class="hinweis"></p>
 
       <label for="about">Über mich</label>
       <textarea id="about" name="about" rows="3"></textarea>
 
       <!-- Nur für Besitzer:innen -->
-      <fieldset id="felder-owner" class="gruppe">
+      <fieldset id="felder-owner" class="gruppe" hidden disabled>
         <legend>Tierdaten</legend>
         <label for="species">Tierart</label>
         <select id="species" name="species">
@@ -56,7 +44,7 @@
         <textarea id="description" name="description" rows="3"></textarea>
       </fieldset>
 
-      <!-- Nur für Betreuungspartner:innen -->
+      <!-- Nur für Betreuer:innen -->
       <fieldset id="felder-sitter" class="gruppe" hidden disabled>
         <legend>Betreuung</legend>
         <p>Erfahrung mit</p>
@@ -81,6 +69,7 @@
   </main>
 
   <script src="js/api.js"></script>
+  <script src="js/kopf.js"></script>
   <script src="js/anzeige.js"></script>
 </body>
 

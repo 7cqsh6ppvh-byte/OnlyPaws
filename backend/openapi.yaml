@@ -1,8 +1,13 @@
 openapi: 3.0.3
 info:
   title: OnlyPaws API
-  version: "0.1"
-  description: Backend der OnlyPaws-Plattform (Pet-Sharing & Tierbetreuung).
+  version: "0.2"
+  description: |
+    Backend der OnlyPaws-Plattform (Pet-Sharing & Tierbetreuung).
+
+    Anmeldung: `POST /auth/login` (oder `/auth/register`) liefert einen `apikey`.
+    Geschützte Endpunkte erwarten ihn im Header `X-API-Key` (oben rechts „Authorize“).
+    Beispielkonten legt `python3 create_db.py` an (Passwort `passwort123`).
 servers:
   - url: http://127.0.0.1:8000
 paths:
@@ -30,39 +35,97 @@ paths:
                   sqlite_version:
                     type: string
                     example: 3.45.1
-  /users:
-    get:
-      summary: Alle Nutzer auflisten
+
+  /auth/register:
+    post:
+      summary: Konto erstellen (als Besitzer:in oder Betreuer:in)
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Konto erstellt, Nutzer:in ist direkt angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: E-Mail ist bereits registriert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /auth/login:
+    post:
+      summary: Anmelden; die gewählte Rolle muss zum Konto passen
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
       responses:
         "200":
-          description: Liste der Nutzer
+          description: Angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: E-Mail oder Passwort falsch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Konto hat die andere Rolle (z. B. Login als Betreuer:in mit Besitzer-Konto)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /users:
+    get:
+      summary: Alle Nutzer:innen auflisten
+      tags: [Users]
+      responses:
+        "200":
+          description: Liste der Nutzer:innen
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/User"
+                  $ref: "#/components/schemas/PublicUser"
   /users/me:
     get:
-      summary: Eingeloggten Nutzer anzeigen
+      summary: Eingeloggte Nutzer:in anzeigen
+      tags: [Users]
       security:
         - ApiKeyAuth: []
       responses:
         "200":
-          description: Der Nutzer zum mitgeschickten API-Key
+          description: Die Nutzer:in zum mitgeschickten API-Key
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/User"
         "401":
-          description: API-Key fehlt oder ist ungültig
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+          $ref: "#/components/responses/Unauthorized"
   /users/{user_id}:
     get:
-      summary: Einzelnen Nutzer anzeigen
+      summary: Einzelne Nutzer:in anzeigen
+      tags: [Users]
       parameters:
         - name: user_id
           in: path
@@ -71,20 +134,22 @@ paths:
             type: integer
       responses:
         "200":
-          description: Der Nutzer
+          description: Die Nutzer:in
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/User"
+                $ref: "#/components/schemas/PublicUser"
         "404":
-          description: Nutzer nicht gefunden
+          description: Nutzer:in nicht gefunden
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+
   /listings:
     get:
       summary: Anzeigen der Pinnwand auflisten (neueste zuerst)
+      tags: [Listings]
       description: Alle Filter sind optional; leere Werte werden ignoriert.
       parameters:
         - name: role
@@ -96,11 +161,11 @@ paths:
           schema: { type: string, example: Wien }
         - name: species
           in: query
-          description: Tierart des Besitzers bzw. Erfahrung der Betreuungsperson
+          description: Tierart der Besitzer:in bzw. Erfahrung der Betreuer:in
           schema: { type: string, enum: [dog, cat, other] }
         - name: other_pets
           in: query
-          description: Nur Betreuungspersonen mit (true) bzw. ohne (false) eigene Tiere
+          description: Nur Betreuer:innen mit (true) bzw. ohne (false) eigene Tiere
           schema: { type: string, enum: ["true", "false"] }
       responses:
         "200":
@@ -112,7 +177,10 @@ paths:
                 items:
                   $ref: "#/components/schemas/Listing"
     post:
-      summary: Anzeige erstellen (Dummy, noch ohne Login)
+      summary: Anzeige erstellen (Name, E-Mail, Ort und Rolle kommen vom Konto)
+      tags: [Listings]
+      security:
+        - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -127,63 +195,122 @@ paths:
               schema:
                 $ref: "#/components/schemas/Listing"
         "400":
-          description: Ungültige Eingabe
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "413":
           description: Anfrage zu groß (Foto über ca. 1,5 MB)
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+
 components:
   securitySchemes:
     ApiKeyAuth:
       type: apiKey
       in: header
       name: X-API-Key
+  responses:
+    BadRequest:
+      description: Ungültige Eingabe
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: API-Key fehlt oder ist ungültig
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
   schemas:
-    User:
+    Role:
+      type: string
+      enum: [owner, sitter]
+      description: owner = Besitzer:in, sitter = Betreuer:in
+    Species:
+      type: string
+      enum: [dog, cat, other]
+    RegisterInput:
+      type: object
+      required: [role, name, email, password, city]
+      properties:
+        role:
+          $ref: "#/components/schemas/Role"
+        name:
+          type: string
+          example: Erika Beispiel
+        email:
+          type: string
+          example: erika@example.com
+        password:
+          type: string
+          minLength: 8
+          example: passwort123
+        city:
+          type: string
+          example: Graz
+    LoginInput:
+      type: object
+      required: [role, email, password]
+      properties:
+        role:
+          $ref: "#/components/schemas/Role"
+        email:
+          type: string
+          example: max@example.com
+        password:
+          type: string
+          example: passwort123
+    Session:
+      type: object
+      properties:
+        apikey:
+          type: string
+          example: 3f2a9c...
+        user:
+          $ref: "#/components/schemas/User"
+    PublicUser:
       type: object
       properties:
         id:
           type: integer
           example: 1
-        name:
-          type: string
-          example: Andrea
-    ListingInput:
-      type: object
-      required: [role, name, email, city]
-      properties:
         role:
-          type: string
-          enum: [owner, sitter]
+          $ref: "#/components/schemas/Role"
         name:
           type: string
-          example: Sam Muster
-        email:
-          type: string
-          example: sam@example.com
+          example: Max Mustermann
         city:
           type: string
           example: Wien
+    User:
+      allOf:
+        - $ref: "#/components/schemas/PublicUser"
+        - type: object
+          properties:
+            email:
+              type: string
+              example: max@example.com
+    ListingInput:
+      type: object
+      description: |
+        Besitzer:innen schicken `pet` (Pflicht), Betreuer:innen `experience` und `other_pets`.
+      properties:
         about:
           type: string
+          example: Mit Garten, am liebsten für Wochenenden.
         photo_url:
           type: string
           nullable: true
           description: Bild als data-URL (max. 1 MB)
         pet:
-          description: Nur bei role=owner (Pflicht)
           type: object
           required: [species]
           properties:
             species:
-              type: string
-              enum: [dog, cat, other]
+              $ref: "#/components/schemas/Species"
             age:
               type: integer
               nullable: true
@@ -193,13 +320,10 @@ components:
             description:
               type: string
         experience:
-          description: Nur bei role=sitter
           type: array
           items:
-            type: string
-            enum: [dog, cat, other]
+            $ref: "#/components/schemas/Species"
         other_pets:
-          description: Nur bei role=sitter
           type: boolean
     Listing:
       allOf:
@@ -208,6 +332,17 @@ components:
             id:
               type: integer
               example: 1
+            user_id:
+              type: integer
+              example: 4
+            role:
+              $ref: "#/components/schemas/Role"
+            name:
+              type: string
+            email:
+              type: string
+            city:
+              type: string
         - $ref: "#/components/schemas/ListingInput"
     Error:
       type: object

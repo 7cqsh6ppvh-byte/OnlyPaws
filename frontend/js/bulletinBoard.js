@@ -29,7 +29,7 @@ function detailTexte(anzeige) {
 
 function baueKarte(anzeige) {
   const karte = vorlage.content.cloneNode(true);
-  const rolle = anzeige.role === "sitter" ? "Betreuungspartner:in" : "Besitzer:in";
+  const rolle = anzeige.role === "sitter" ? "Betreuer:in" : "Besitzer:in";
 
   // textContent statt innerHTML: so kann niemand über eine Anzeige HTML einschleusen
   karte.querySelector(".name").textContent = anzeige.name;

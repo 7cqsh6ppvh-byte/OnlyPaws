@@ -1,4 +1,9 @@
-// Formular: Felder je nach Rolle zeigen und Anzeige speichern
+// Formular: Felder je nach Rolle des Kontos zeigen und Anzeige speichern
+
+// Nur angemeldet: sonst zum Login und danach wieder hierher
+const sitzung = aktuelleSitzung();
+if (!sitzung) location.replace("login.html?next=anzeige.html");
+const rolle = sitzung?.user.role;
 
 const form = document.querySelector("#anzeige");
 const felderOwner = document.querySelector("#felder-owner");
@@ -18,14 +23,17 @@ function zeigePlatzhalter() {
 }
 
 function zeigeFelder() {
-  const istOwner = form.elements.role.value === "owner";
+  const istOwner = rolle === "owner";
   // disabled sorgt dafür, dass ausgeblendete Felder nicht mitgeschickt werden
   felderOwner.hidden = felderOwner.disabled = !istOwner;
   felderSitter.hidden = felderSitter.disabled = istOwner;
 }
 
-for (const radio of form.elements.role) {
-  radio.addEventListener("change", zeigeFelder);
+function zeigeKontoInfo() {
+  const user = sitzung.user;
+  document.querySelector("#konto-info").textContent =
+    "Du erstellst die Anzeige als " + ROLLEN[user.role] + ": " + user.name + ", " + user.city +
+    " (Kontakt: " + user.email + ")";
 }
 
 fotoFeld.addEventListener("change", () => {
@@ -56,15 +64,11 @@ fotoFeld.addEventListener("change", () => {
 function leseFormular() {
   const daten = new FormData(form);
   const anzeige = {
-    role: daten.get("role"),
-    name: daten.get("name").trim(),
-    email: daten.get("email").trim(),
-    city: daten.get("city").trim(),
     about: daten.get("about").trim(),
     photo_url: foto
   };
 
-  if (anzeige.role === "owner") {
+  if (rolle === "owner") {
     anzeige.pet = {
       species: daten.get("species"),
       age: daten.get("age") === "" ? null : Number(daten.get("age")),
@@ -85,9 +89,18 @@ form.addEventListener("submit", async (event) => {
     await createListing(leseFormular());
     window.location.href = "index.html";
   } catch (fehler) {
+    if (fehler.status === 401) {
+      // Schlüssel ungültig (z. B. DB neu erstellt): neu anmelden
+      abmelden();
+      location.href = "login.html?next=anzeige.html";
+      return;
+    }
     meldung.textContent = fehler.message;
   }
 });
 
-form.reset();
-zeigeFelder();
+if (sitzung) {
+  form.reset();
+  zeigeFelder();
+  zeigeKontoInfo();
+}

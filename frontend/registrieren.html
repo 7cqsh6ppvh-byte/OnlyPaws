@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OnlyPaws – Registrieren</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-seite="registrieren">
+  <header class="kopf">
+    <a class="logo" href="index.html">OnlyPaws <img src="img/logo.svg" alt=""></a>
+    <nav id="konto-nav"></nav>
+  </header>
+
+  <main class="formular">
+    <h1 id="titel">Registrieren</h1>
+    <p id="untertitel"></p>
+
+    <form id="konto">
+      <fieldset class="rollen-wahl">
+        <legend>Ich registriere mich als...</legend>
+        <label><input type="radio" name="role" value="owner" checked> Besitzer:in</label>
+        <label><input type="radio" name="role" value="sitter"> Betreuer:in</label>
+      </fieldset>
+
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" autocomplete="name" required>
+
+      <label for="email">E-Mail (wird auf deinen Anzeigen zum Kontaktieren angezeigt)</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+
+      <label for="password">Passwort (mindestens 8 Zeichen)</label>
+      <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+
+      <label for="city">Ort</label>
+      <input type="text" id="city" name="city" placeholder="z. B. Wien" required>
+
+      <p id="meldung" class="meldung" role="alert"></p>
+      <button class="button" type="submit">Konto erstellen</button>
+      <p class="hinweis">Schon registriert? <a id="wechsel-link" href="login.html">Zur Anmeldung</a></p>
+    </form>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/kopf.js"></script>
+  <script src="js/konto.js"></script>
+</body>
+
+</html>

@@ -1,14 +1,16 @@
-from testdb import TEST_API_KEY
+from testdb import TEST_API_KEY, TEST_USER
+
+PUBLIC = {key: TEST_USER[key] for key in ("id", "role", "name", "city")}
 
 
 def test_list_users(client):
     response = client.get("/users")
     assert response.status_code == 200
-    assert response.get_json() == [{"id": 1, "name": "Testuser"}]
+    assert response.get_json() == [PUBLIC]
 
 
 def test_get_user_by_id(client):
-    assert client.get("/users/1").get_json() == {"id": 1, "name": "Testuser"}
+    assert client.get("/users/1").get_json() == PUBLIC
 
 
 def test_get_unknown_user_returns_404(client):
@@ -32,4 +34,9 @@ def test_me_with_invalid_api_key_returns_401(client):
 def test_me_with_valid_api_key(client):
     response = client.get("/users/me", headers={"X-API-Key": TEST_API_KEY})
     assert response.status_code == 200
-    assert response.get_json() == {"id": 1, "name": "Testuser"}
+    assert response.get_json() == TEST_USER
+
+
+def test_users_never_contain_password_or_apikey(client):
+    for user in client.get("/users").get_json():
+        assert "password_hash" not in user and "apikey" not in user

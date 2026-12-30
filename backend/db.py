@@ -1,31 +1,11 @@
+import os
 import sqlite3
 
 from flask import g
 
 from app import app
 
-# CREATE TABLE statements, executed by init()
-tables_inits = [
-    """CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        apikey TEXT NOT NULL UNIQUE
-    )""",
-    # dummy table for the frontend bulletin board (routes/listings.py)
-    """CREATE TABLE IF NOT EXISTS listings (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        role TEXT NOT NULL CHECK (role IN ('owner', 'sitter')),
-        name TEXT NOT NULL,
-        email TEXT NOT NULL,
-        city TEXT NOT NULL,
-        about TEXT NOT NULL DEFAULT '',
-        photo_url TEXT,
-        pet TEXT,
-        experience TEXT,
-        other_pets INTEGER,
-        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
-    )""",
-]
+SCHEMA_FILE = os.path.join(os.path.dirname(__file__), "schema.sql")
 
 
 def get_db():
@@ -34,6 +14,7 @@ def get_db():
     if db is None:
         db = g._database = sqlite3.connect(app.config["DATABASE"])
         db.row_factory = sqlite3.Row  # rows can be read by column name: row["name"]
+        db.execute("PRAGMA foreign_keys = ON")  # SQLite checks REFERENCES only with this
     return db
 
 
@@ -70,7 +51,8 @@ def execute(sql, args=()):
 
 
 def init():
+    """Create the tables from schema.sql (existing tables and data are kept)."""
     db = get_db()
-    for statement in tables_inits:
-        db.execute(statement)
+    with open(SCHEMA_FILE, encoding="utf-8") as f:
+        db.executescript(f.read())
     db.commit()

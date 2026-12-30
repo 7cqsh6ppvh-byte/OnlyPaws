@@ -12,17 +12,31 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+## Datenbank mit Beispieldaten erstellen
+
+```bash
+python3 create_db.py
+```
+
+Löscht eine vorhandene `onlypaws.db`, legt die Tabellen aus `schema.sql` an und
+füllt sie mit Beispielkonten und -anzeigen. Passwort für alle Konten: `passwort123`
+
+| Rolle | E-Mail |
+|---|---|
+| Besitzer:in | `sam@example.com`, `lena@example.com`, `tom@example.com` (ohne Anzeige) |
+| Betreuer:in | `max@example.com`, `erika@example.com`, `jonas@example.com` |
+
 ## Starten
 
 ```bash
 python3 run.py
 ```
 
-Legt beim Start die Tabellen in `onlypaws.db` an und startet den Server auf
-http://127.0.0.1:8000
+Legt fehlende Tabellen in `onlypaws.db` an (ohne Beispieldaten) und startet den
+Server auf http://127.0.0.1:8000
 
 - Hello World: http://127.0.0.1:8000/hello?name=Bello
-- Frontend (Pfoten Brett): http://127.0.0.1:8000/ (Dateien aus `../frontend`)
+- Frontend (Pfoten Brett, Login, Registrierung): http://127.0.0.1:8000/ (Dateien aus `../frontend`)
 - Swagger UI: http://127.0.0.1:8000/docs (lädt Swagger UI vom CDN, braucht Internet)
 - API-Spezifikation: http://127.0.0.1:8000/openapi.yaml
 
@@ -37,13 +51,16 @@ python -m pytest -v tests
 | Datei | Inhalt |
 |---|---|
 | `app.py` | Flask-App, Konfiguration, CORS-Header, Auslieferung des Frontends unter `/`, ein Fehler-Handler: jeder HTTP-Fehler kommt als JSON (`{"message": ...}`) zurück |
-| `db.py` | SQLite-Verbindung pro Request, `CREATE TABLE`-Liste, `init()`, Helfer `query()` (lesen) und `execute()` (schreiben) |
-| `routes/listings.py` | `GET /listings` (mit Filtern), `POST /listings`: Dummy-Anzeigen für das Frontend, Beispieldaten via `seed()` |
+| `db.py` | SQLite-Verbindung pro Request (mit `PRAGMA foreign_keys = ON`), `init()` führt `schema.sql` aus, Helfer `query()` (lesen) und `execute()` (schreiben) |
+| `schema.sql` | Tabellen `users` (Konto: Rolle `owner`/`sitter`, Passwort-Hash, API-Key) und `listings` (Anzeigen, gehören einem Konto) |
+| `create_db.py` | Erstellt die DB neu und legt die Beispieldaten an |
+| `routes/auth.py` | `POST /auth/register`, `POST /auth/login`: Registrierung und Login als Besitzer:in oder Betreuer:in, liefern den API-Key |
+| `routes/listings.py` | `GET /listings` (mit Filtern), `POST /listings` (nur angemeldet; Name, E-Mail, Ort, Rolle kommen vom Konto) |
 | `routes/hello.py` | `GET /hello`, `GET /openapi.yaml`, `GET /docs` (Swagger UI) |
 | `routes/users.py` | `GET /users`, `GET /users/<id>`, `GET /users/me`; `get_current_user()` prüft den Header `X-API-Key` (401 bei fehlendem/falschem Key) |
-| `run.py` | Importiert alle Routen-Module, initialisiert die DB, startet den Server |
+| `run.py` | Importiert alle Routen-Module, legt fehlende Tabellen an, startet den Server |
 | `openapi.yaml` | API-Beschreibung (von Hand gepflegt) |
-| `tests/` | pytest; die Fixture `client` in `tests/conftest.py` legt für jeden Test eine frische Test-DB mit einem Testnutzer an (`TEST_API_KEY` in `tests/testdb.py`) |
+| `tests/` | pytest; die Fixture `client` in `tests/conftest.py` legt für jeden Test eine frische Test-DB mit einem Testkonto (Besitzer:in) an (`TEST_USER`, `TEST_API_KEY` in `tests/testdb.py`) |
 
 ## Neuen Endpunkt anlegen
 
@@ -64,8 +81,8 @@ python -m pytest -v tests
        return jsonify(pet)
    ```
 
-2. In `run.py` das Modul ergänzen: `from routes import hello, pets, users`.
-3. Neue Tabelle? `CREATE TABLE IF NOT EXISTS ...` in `db.py` zu `tables_inits` hinzufügen.
+2. In `run.py` das Modul ergänzen: `from routes import auth, hello, listings, pets, users`.
+3. Neue Tabelle? `CREATE TABLE IF NOT EXISTS ...` in `schema.sql` ergänzen, bei Bedarf Beispieldaten in `create_db.py`.
 4. Endpunkt in `openapi.yaml` beschreiben und einen Test in `tests/` schreiben
    (Testfunktion mit Parameter `client`, siehe `tests/test_users.py`).
 

@@ -75,7 +75,7 @@ fieldset { border: 0; padding: 0; margin: 16px 0; }
 label { display: block; margin: 14px 0 4px; }
 fieldset label:has(input[type="radio"]),
 fieldset label:has(input[type="checkbox"]) { margin: 6px 0; }
-input[type="text"], input[type="email"], input[type="number"], select, textarea {
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--feldrand);
@@ -170,3 +170,33 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visib
 
 /* Foto-Feld darf am Handy schmaler werden */
 .foto-zeile input { flex: 1; min-width: 0; }
+/* Konto: Navigation in der Kopfzeile */
+.kopf nav { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.kopf .hallo { color: white; font-weight: 600; margin-right: 4px; }
+
+/* Login / Registrierung */
+#konto { background: white; border: 1px solid var(--rand); border-radius: 16px; padding: 8px 24px 24px; }
+.hinweis { color: var(--text-leise); }
+.hinweis a { color: var(--akzent); font-weight: 600; }
+.formular .button[type="submit"] { width: 100%; margin-top: 8px; }
+
+/* Rollenwahl als zwei Schalter nebeneinander */
+.rollen-wahl { display: flex; gap: 8px; flex-wrap: wrap; }
+.rollen-wahl legend { width: 100%; margin-bottom: 8px; }
+.rollen-wahl label {
+  flex: 1;
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--rand);
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rollen-wahl label:has(input:checked) { border-color: var(--akzent); background: #e3f1f9; color: var(--akzent-dunkel); }
+.rollen-wahl input { position: absolute; opacity: 0; }
+.rollen-wahl label:has(input:focus-visible) { outline: 3px solid var(--akzent); outline-offset: 2px; }
+
+@media (max-width: 480px) {
+  .kopf .hallo { width: 100%; text-align: right; margin: 0; }
+}
